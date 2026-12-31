@@ -18,24 +18,28 @@ jobs:
         with:
           arch: x64
 
-      - name: Verify source exists
+      - name: Verify source and compiler
         shell: cmd
         run: |
+          echo === Current folder ===
           dir nexora_watchdog.cpp
           if not exist nexora_watchdog.cpp (
             echo [!] nexora_watchdog.cpp not found in repo root
             exit /b 1
           )
-
-      - name: Show compiler version
-        shell: cmd
-        run: |
+          echo === Compiler check ===
           where cl
-          cl
+          if errorlevel 1 (
+            echo [!] cl not in PATH, loading vcvars64...
+            call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+            where cl
+            if errorlevel 1 exit /b 1
+          )
 
       - name: Compile nexora_watchdog.exe
         shell: cmd
         run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
           cl /nologo /std:c++20 /EHsc /O2 /MT nexora_watchdog.cpp /Fe:nexora_watchdog.exe /link advapi32.lib ntdll.lib
           if errorlevel 1 exit /b 1
           if not exist nexora_watchdog.exe exit /b 1
